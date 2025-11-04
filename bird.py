@@ -3,7 +3,7 @@ import game_world
 import game_framework
 
 PIXEL_PER_METER = (10.0 / 0.3)
-RUN_SPEED_KMPH = 5.0
+RUN_SPEED_KMPH = 30.0
 RUN_SPEED_MPM = (RUN_SPEED_KMPH * 1000.0 / 60.0)
 RUN_SPEED_MPS = (RUN_SPEED_MPM / 60.0)
 RUN_SPEED_PPS = (RUN_SPEED_MPS * PIXEL_PER_METER)
@@ -14,11 +14,10 @@ FRAMES_PER_ACTION = 5
 class Bird:
     image = None
 
-    def __init__(self, x = 800, y = 300, speed = 10):
+    def __init__(self, x = 800, y = 300):
         if Bird.image == None:
             Bird.image = load_image('bird_animation.png')
         self.x, self.y = x, y
-        self.speed = speed
         self.frame = 0
         self.sheet_level = 0
         self.face_dir = 1
@@ -30,7 +29,7 @@ class Bird:
             flip = ' '
         else:
             flip = 'h'
-        self.image.clip_composite_draw(int(self.frame)*184, int(self.height), 184, 168, 0, flip, self.x, self.y, 3*PIXEL_PER_METER, 3*PIXEL_PER_METER)
+        self.image.clip_composite_draw(int(self.frame)*184, int(self.height), 184, 168, 0, flip, self.x, self.y, 33, 33)
 
     def update(self):
         global frame_count
@@ -55,10 +54,9 @@ class Bird:
                 frame_count = 4
 
         self.frame = (self.frame + FRAMES_PER_ACTION * ACTION_PER_TIME * game_framework.frame_time) % frame_count
-        self.x += self.speed * game_framework.frame_time * RUN_SPEED_PPS
-        if self.x > 1650:
+        self.x += self.face_dir * game_framework.frame_time * RUN_SPEED_PPS
+        if self.x > 1600:
             self.face_dir = -1
-            self.speed = -self.speed
+
         elif self.x < 50:
             self.face_dir = 1
-            self.speed = -self.speed
